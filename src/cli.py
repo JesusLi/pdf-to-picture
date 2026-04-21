@@ -76,6 +76,8 @@ def main(argv: list = None):
 
     print(f"\n完成摘要:")
     print(f"  成功: {reporter.success_count}页")
+    if reporter.warning_count > 0:
+        print(f"  警告(超限): {reporter.warning_count}页")
     print(f"  失败: {reporter.failed_count}页")
     print(f"  总耗时: {round(sum(r['elapsed_ms'] for r in reporter.results)/1000, 2)}秒")
     print(f"\n详细报告: {report_path}")

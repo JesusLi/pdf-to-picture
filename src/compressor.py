@@ -80,7 +80,8 @@ def smart_compress(
         if size_kb <= target_kb:
             return compressed, quality, compression_log
 
-    # 步骤3：质量40仍超限，返回最佳结果标记失败
-    best_result = min(compression_log, key=lambda x: x["size_kb"])
+    # 步骤3：质量40仍超限，返回最小质量版本（标记警告）
+    min_quality = 40
+    compressed = pixmap.tobytes("jpeg", jpg_quality=min_quality)
 
-    return None, best_result["quality"], compression_log
+    return compressed, min_quality, compression_log

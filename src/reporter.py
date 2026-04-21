@@ -17,11 +17,17 @@ class Reporter:
 
     @property
     def success_count(self) -> int:
-        return sum(1 for r in self.results if r["status"] == "success")
+        # success + warning 都算作成功（文件已生成）
+        return sum(1 for r in self.results
+                   if r["status"] == "success" or r["status"].startswith("warning"))
+
+    @property
+    def warning_count(self) -> int:
+        return sum(1 for r in self.results if r["status"].startswith("warning"))
 
     @property
     def failed_count(self) -> int:
-        return self.total_pages - self.success_count
+        return sum(1 for r in self.results if r["status"].startswith("failed"))
 
     def add_result(self, pdf_name: str, page_num: int, output_file: str,
                    size_kb: float, quality: int, dpi: int,
@@ -58,6 +64,7 @@ class Reporter:
             f"| PDF文件数 | {len(set(r['pdf_name'] for r in self.results))} |",
             f"| 总页数 | {self.total_pages} |",
             f"| 成功页数 | {self.success_count} ({self.success_count*100//self.total_pages if self.total_pages>0 else 0}%) |",
+            f"| 警告页数 | {self.warning_count} ({self.warning_count*100//self.total_pages if self.total_pages>0 else 0}%) |",
             f"| 失败页数 | {self.failed_count} ({self.failed_count*100//self.total_pages if self.total_pages>0 else 0}%) |",
             f"| 平均文件大小 | {round(sum(r['size_kb'] for r in self.results)/self.total_pages, 1) if self.total_pages>0 else 0}KB |",
             f"| 总耗时 | {round(sum(r['elapsed_ms'] for r in self.results)/1000, 2)}秒 |",
