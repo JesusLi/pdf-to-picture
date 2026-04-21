@@ -9,7 +9,10 @@
 from typing import List, Dict, Tuple, Optional
 
 
-def estimate_target_quality(width: int, height: int, target_kb: int) -> int:
+def estimate_target_quality(
+    width: int, height: int, target_kb: int,
+    quality_min: int = 30, quality_max: int = 85
+) -> int:
     """
     基于图片尺寸预估所需JPEG质量
 
@@ -22,9 +25,11 @@ def estimate_target_quality(width: int, height: int, target_kb: int) -> int:
         width: 图片宽度（像素）
         height: 图片高度（像素）
         target_kb: 目标文件大小（KB）
+        quality_min: 最低质量（默认30）
+        quality_max: 最高质量（默认85）
 
     Returns:
-        预估质量值（40-95范围）
+        预估质量值（quality_min-quality_max范围）
     """
     # 基础预估：原始RGB数据量
     raw_size_kb = (width * height * 3) / 1024
@@ -35,11 +40,12 @@ def estimate_target_quality(width: int, height: int, target_kb: int) -> int:
     estimated_quality = int((target_kb / raw_size_kb) * 1000)
 
     # 边界限制
-    return max(40, min(95, estimated_quality))
+    return max(quality_min, min(quality_max, estimated_quality))
 
 
 def smart_compress(
-    pixmap, target_kb: int, current_dpi: int = 300
+    pixmap, target_kb: int, current_dpi: int = 300,
+    quality_min: int = 30, quality_max: int = 85
 ) -> Tuple[Optional[bytes], int, List[Dict]]:
     """
     智能压缩：预估→尝试→微调
@@ -48,6 +54,8 @@ def smart_compress(
         pixmap: PyMuPDF Pixmap对象
         target_kb: 目标文件大小（KB）
         current_dpi: 当前DPI（用于日志记录）
+        quality_min: 最低质量（默认30）
+        quality_max: 最高质量（默认85）
 
     Returns:
         (compressed_bytes, quality, compression_steps)
@@ -58,13 +66,13 @@ def smart_compress(
     width, height = pixmap.width, pixmap.height
 
     # 步骤1：预估目标质量
-    estimated_q = estimate_target_quality(width, height, target_kb)
+    estimated_q = estimate_target_quality(width, height, target_kb, quality_min, quality_max)
 
     compression_log: List[Dict] = []
 
     # 步骤2：尝试预估质量±15范围（最多3次）
     for quality_offset in [0, -15, -30]:
-        quality = max(40, estimated_q + quality_offset)
+        quality = max(quality_min, estimated_q + quality_offset)
 
         compressed = pixmap.tobytes("jpeg", jpg_quality=quality)
         size_kb = len(compressed) / 1024
@@ -80,8 +88,7 @@ def smart_compress(
         if size_kb <= target_kb:
             return compressed, quality, compression_log
 
-    # 步骤3：质量40仍超限，返回最小质量版本（标记警告）
-    min_quality = 40
-    compressed = pixmap.tobytes("jpeg", jpg_quality=min_quality)
+    # 步骤3：质量达到最低仍超限，返回最小质量版本（标记警告）
+    compressed = pixmap.tobytes("jpeg", jpg_quality=quality_min)
 
-    return compressed, min_quality, compression_log
+    return compressed, quality_min, compression_log

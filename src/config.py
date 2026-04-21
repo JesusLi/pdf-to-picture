@@ -14,14 +14,14 @@ class Config:
         "output_dir": "output",
 
         # 质量设置
-        "dpi": 300,
-        "min_dpi": 150,
-        "max_dpi": 400,
+        "dpi": 200,
+        "min_dpi": 100,
+        "max_dpi": 300,
 
         # 压缩设置
         "target_size_kb": 200,
-        "quality_min": 40,
-        "quality_max": 95,
+        "quality_min": 10,
+        "quality_max": 85,
 
         # 性能设置
         "max_concurrent_pages": 5,
@@ -33,7 +33,7 @@ class Config:
         "retry_delay_ms": 500,
 
         # 报告设置
-        "report_file": "conversion_report.json",
+        "report_file": "conversion_report.md",
         "progress_bar": True,
     }
 

@@ -6,9 +6,9 @@ from src.compressor import estimate_target_quality, smart_compress
 
 
 def test_estimate_quality_small_image():
-    """小图片预估质量应在90+"""
+    """小图片预估质量应在85（最高质量上限）"""
     q = estimate_target_quality(800, 600, 200)
-    assert q >= 90
+    assert q == 85  # capped by quality_max
 
 def test_estimate_quality_large_image():
     """大图片预估质量应在50以下"""
@@ -16,9 +16,9 @@ def test_estimate_quality_large_image():
     assert q <= 50
 
 def test_estimate_quality_boundary():
-    """边界测试：正好200KB目标"""
+    """边界测试：质量范围30-85"""
     q = estimate_target_quality(1000, 1000, 200)
-    assert 40 <= q <= 95
+    assert 30 <= q <= 85
 
 
 def test_smart_compress_success_one_attempt():

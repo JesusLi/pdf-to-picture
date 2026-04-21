@@ -28,8 +28,8 @@ def test_full_workflow_single_page():
         jpg_files = [f for f in os.listdir(output_dir) if f.endswith('.jpg')]
         assert len(jpg_files) >= 1
 
-        # 验证报告文件存在（默认为 conversion_report.json）
-        report_path = os.path.join(output_dir, "conversion_report.json")
+        # 验证报告文件存在（默认为 conversion_report.md）
+        report_path = os.path.join(output_dir, "conversion_report.md")
         assert os.path.exists(report_path)
 
 
