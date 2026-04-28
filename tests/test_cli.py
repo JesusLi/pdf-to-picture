@@ -7,9 +7,9 @@ def test_parse_args_default():
     args = parse_args(["/input/dir"])
 
     assert args.input_dir == "/input/dir"
-    assert args.dpi == 300
-    assert args.output == "output"
-    assert args.max_size == 200
+    assert args.dpi is None
+    assert args.output is None
+    assert args.max_size is None
 
 def test_parse_args_custom():
     """测试自定义参数"""

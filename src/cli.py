@@ -35,9 +35,9 @@ def create_parser() -> argparse.ArgumentParser:
     # pdf-to-image 子命令
     pdf_parser = subparsers.add_parser("pdf-to-image", help="PDF转图片并压缩")
     pdf_parser.add_argument("input_dir", help="PDF文件夹路径")
-    pdf_parser.add_argument("--dpi", type=int, default=300, help="渲染DPI（默认300）")
-    pdf_parser.add_argument("--output", default="output", help="输出目录（默认output）")
-    pdf_parser.add_argument("--max-size", type=int, default=200, help="目标大小KB（默认200）")
+    pdf_parser.add_argument("--dpi", type=int, default=None, help="渲染DPI（默认读取配置）")
+    pdf_parser.add_argument("--output", default=None, help="输出目录（默认读取配置）")
+    pdf_parser.add_argument("--max-size", type=int, default=None, help="目标大小KB（默认读取配置）")
     pdf_parser.add_argument("--config", help="YAML配置文件路径")
     pdf_parser.add_argument("--workers", type=int, default=5, help="并行处理页数（默认5）")
     pdf_parser.add_argument("--quiet", action="store_true", help="静默模式")
@@ -45,15 +45,15 @@ def create_parser() -> argparse.ArgumentParser:
     # compress-image 子命令
     img_parser = subparsers.add_parser("compress-image", help="压缩现有图片")
     img_parser.add_argument("input_dir", help="图片文件夹路径")
-    img_parser.add_argument("--output", default="output", help="输出目录（默认output）")
-    img_parser.add_argument("--max-size", type=int, default=200, help="目标大小KB（默认200）")
+    img_parser.add_argument("--output", default=None, help="输出目录（默认读取配置）")
+    img_parser.add_argument("--max-size", type=int, default=None, help="目标大小KB（默认读取配置）")
     img_parser.add_argument("--config", help="YAML配置文件路径")
     img_parser.add_argument("--quiet", action="store_true", help="静默模式")
 
     # 向后兼容的参数（仅用于选项，不添加 positional input_dir）
-    parser.add_argument("--dpi", type=int, default=300, help="渲染DPI（默认300）")
-    parser.add_argument("--output", default="output", help="输出目录（默认output）")
-    parser.add_argument("--max-size", type=int, default=200, help="目标大小KB（默认200）")
+    parser.add_argument("--dpi", type=int, default=None, help="渲染DPI（默认读取配置）")
+    parser.add_argument("--output", default=None, help="输出目录（默认读取配置）")
+    parser.add_argument("--max-size", type=int, default=None, help="目标大小KB（默认读取配置）")
     parser.add_argument("--config", help="YAML配置文件路径")
     parser.add_argument("--workers", type=int, default=5, help="并行处理页数（默认5）")
     parser.add_argument("--quiet", action="store_true", help="静默模式")

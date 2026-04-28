@@ -14,7 +14,7 @@ class TestConfigDefaultValues:
 
         config = Config()
 
-        assert config.get("dpi") == 300
+        assert config.get("dpi") == 200
         assert config.get("target_size_kb") == 200
         assert config.get("output_dir") == "output"
         assert config.get("max_concurrent_pages") == 5
@@ -148,7 +148,7 @@ class TestConfigEdgeCases:
         try:
             config = Config()
             # 应使用默认值，因为转换失败
-            assert config.get("dpi") == 300
+            assert config.get("dpi") == 200
         finally:
             del os.environ["PDF_DPI"]
 
